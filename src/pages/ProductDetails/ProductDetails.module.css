@@ -56,6 +56,16 @@
   flex: 1 1 200px;
 }
 
+.description {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+.description p {
+  max-width: 75ch;
+  line-height: 1.6;
+}
+
 .specs {
   width: 100%;
   border-collapse: collapse;

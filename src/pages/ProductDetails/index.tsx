@@ -9,6 +9,7 @@ import { useAsync } from "@/lib/useAsync";
 import type { Page } from "@koniwa/router";
 
 import { AddToCartForm } from "./AddToCartForm";
+import { ProductDescription } from "./ProductDescription";
 import css from "./ProductDetails.module.css";
 import { ProductSummary } from "./ProductSummary";
 import { SpecsTable } from "./SpecsTable";
@@ -46,6 +47,8 @@ export const ProductDetails: Page = ({ params }) => {
           </a>
         </div>
       </div>
+
+      {product.description && <ProductDescription text={product.description} />}
     </div>
   );
 };

@@ -9,6 +9,7 @@ export const productSchema = z.object({
   originalPriceVnd: z.number(),
   availability: z.enum(["in_stock", "out_of_stock"]),
   salesNote: z.string().optional(),
+  description: z.string().optional(),
   specs: z.record(z.string(), z.string()),
   images: z.array(z.string()).min(1),
   sourceUrl: z.string(),
