@@ -14,11 +14,26 @@ type RadioProps = ComponentPropsWithoutRef<"input"> & {
 export const Radio = ({
   label,
   hint,
+  checked,
+  disabled,
   className,
   ...attributes
 }: RadioProps) => (
-  <label className={cx(css.option, className)}>
-    <input {...attributes} type="radio" className={css.input} />
+  <label
+    className={cx(
+      css.option,
+      checked && css.checked,
+      disabled && css.disabled,
+      className,
+    )}
+  >
+    <input
+      {...attributes}
+      type="radio"
+      checked={checked}
+      disabled={disabled}
+      className={css.input}
+    />
     <span className={css.text}>
       <strong className={css.label}>{label}</strong>
       {hint && <span className={hintClass}>{hint}</span>}

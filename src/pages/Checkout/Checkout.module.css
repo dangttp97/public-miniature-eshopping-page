@@ -1,24 +1,17 @@
 .form {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-5);
 }
 .section {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-5);
 }
-.section legend {
-  float: left;
-  width: 100%;
-  padding: 0;
-  font-family: var(--font-heading);
-  font-weight: 700;
+.sectionTitle {
   font-size: var(--text-lg);
-  margin-bottom: var(--space-2);
-}
-fieldset.section {
-  margin: 0;
-  min-width: 0;
+  margin-bottom: var(--space-1);
 }
 
 .cols {
@@ -32,7 +25,8 @@ fieldset.section {
 }
 
 .items {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
   font-size: var(--text-sm);
   padding-bottom: var(--space-3);

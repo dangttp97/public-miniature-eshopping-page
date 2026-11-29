@@ -51,7 +51,7 @@ export const Orders = () => {
                 <span>{PAYMENT_LABEL[o.paymentMethod]}</span>
               </div>
               <span className={css.items}>
-                {o.lines.map((l) => `${l.name} × ${l.qty}`).join(", ")}
+                {o.lines.map((l) => `${l.name} x ${l.qty}`).join(", ")}
               </span>
             </Link>
           ))}

@@ -10,7 +10,7 @@ export const OrderSummary = ({
   totalVnd,
   children,
 }: PropsWithChildren<CartSummary>) => (
-  <aside className={cx("card", css.summary)} aria-label="Tóm tắt đơn hàng">
+  <aside className={cx("card", css.summary)}>
     <h2>Tóm tắt đơn hàng</h2>
     <div className={css.row}>
       <span className="muted">

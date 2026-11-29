@@ -19,10 +19,7 @@ export const Prices = ({ product }: { product: Product }) => {
       <span className="price">{formatVnd(product.priceVnd)}</span>
       {off > 0 && (
         <>
-          <s className={css.was}>
-            <span className="visually-hidden">Giá gốc </span>
-            {formatVnd(product.originalPriceVnd)}
-          </s>
+          <s className={css.was}>{formatVnd(product.originalPriceVnd)}</s>
           <span className="badge badge-deal">-{off}%</span>
         </>
       )}
@@ -31,13 +28,12 @@ export const Prices = ({ product }: { product: Product }) => {
 };
 
 export const ProductCard = ({ product }: { product: Product }) => (
-  <article className={cx("card", css.card)}>
+  <Link to={`/products/${product.id}`} className={cx("card", css.card)}>
     <div className={css.media}>
       <img
         src={product.images[0]}
-        alt=""
+        alt={product.name}
         loading="lazy"
-        decoding="async"
         width="600"
         height="600"
       />
@@ -47,10 +43,8 @@ export const ProductCard = ({ product }: { product: Product }) => (
         <span className={css.category}>{product.category}</span>
         <Availability product={product} />
       </div>
-      <h3 className={css.name}>
-        <Link to={`/products/${product.id}`}>{product.name}</Link>
-      </h3>
+      <h3 className={css.name}>{product.name}</h3>
       <Prices product={product} />
     </div>
-  </article>
+  </Link>
 );

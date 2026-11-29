@@ -1,31 +1,37 @@
+import { type FormEventHandler, useState } from "@koniwa/core";
+
 import { login } from "@/api/auth";
 import { setSession } from "@/api/session";
 import { Field } from "@/components/Field/Field";
 import { AuthForm } from "@/features/auth/AuthForm";
-import { validateForm } from "@/lib/form";
+import { type FieldErrors, validateForm } from "@/lib/form";
 import { ReplaceLink, useBack } from "@/lib/navigation";
-import { type FormEventHandler, useState } from "@koniwa/core";
-
 import { loginSchema } from "./loginSchema";
 
-export const Login = () => {
+export function Login() {
   const back = useBack();
-  const [isBusy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
-  const handleSubmit: FormEventHandler<HTMLFormElement> = async (e) => {
+  const onSubmit: FormEventHandler<HTMLFormElement> = async (e) => {
     e.preventDefault();
     setError("");
-    const data = validateForm(e.currentTarget, loginSchema);
-    if (!data) return;
+    const result = validateForm(e.currentTarget, loginSchema);
+    if (!result.data) {
+      setFieldErrors(result.errors);
+      return;
+    }
+    setFieldErrors({});
 
-    setBusy(true);
+    setLoading(true);
     try {
-      setSession(await login(data.email, data.password));
+      const session = await login(result.data.email, result.data.password);
+      setSession(session);
       back();
     } catch (err) {
       setError((err as Error).message);
-      setBusy(false);
+      setLoading(false);
     }
   };
 
@@ -34,9 +40,9 @@ export const Login = () => {
       title="Đăng nhập"
       lead="Chào mừng trở lại. Nhập email và mật khẩu để tiếp tục."
       submitLabel="Đăng nhập"
-      isBusy={isBusy}
+      isBusy={loading}
       error={error}
-      onSubmit={handleSubmit}
+      onSubmit={onSubmit}
       footer={
         <>
           <p>
@@ -51,14 +57,22 @@ export const Login = () => {
         </>
       }
     >
-      <Field label="Email" name="email" type="email" autocomplete="email" required />
+      <Field
+        label="Email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        error={fieldErrors.email}
+        required
+      />
       <Field
         label="Mật khẩu"
         name="password"
         type="password"
         autocomplete="current-password"
+        error={fieldErrors.password}
         required
       />
     </AuthForm>
   );
-};
+}

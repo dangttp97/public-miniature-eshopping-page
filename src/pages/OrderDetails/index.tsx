@@ -4,11 +4,15 @@ import { Icon } from "@/components/Icon/Icon";
 import { NotFound } from "@/components/NotFound/NotFound";
 import { PageStatus } from "@/components/PageStatus/PageStatus";
 import { PAYMENT_LABEL } from "@/constants/paymentMethods";
-import { withProductNames } from "@/features/orders/orderView";
+import {
+  formatOrderDate,
+  STATUS_LABEL,
+  withProductNames,
+} from "@/features/orders/orderView";
 import { cx } from "@/lib/cx";
 import { formatVnd } from "@/lib/format";
 import { useAsync } from "@/lib/useAsync";
-import { Link, type Page } from "@koniwa/router";
+import { Link, type Page, useLocation } from "@koniwa/router";
 
 import css from "./OrderDetails.module.css";
 
@@ -18,6 +22,7 @@ const loadOrder = async (id: string) => {
 };
 
 export const OrderDetails: Page = ({ params }) => {
+  const isJustPlaced = new URLSearchParams(useLocation().search).has("placed");
   const found = useAsync(() => loadOrder(params.id), [params.id]);
   if (found.status !== "done") return <PageStatus state={found} />;
 
@@ -34,14 +39,17 @@ export const OrderDetails: Page = ({ params }) => {
   return (
     <div className="page">
       <section className={cx("card", css.wrap)}>
-        <div className={css.badge}>
-          <Icon name="check" size={36} />
-        </div>
+        {isJustPlaced && (
+          <div className={css.badge}>
+            <Icon name="check" size={36} />
+          </div>
+        )}
         <div>
-          <h1>Đặt hàng thành công</h1>
+          <h1>{isJustPlaced ? "Đặt hàng thành công" : "Chi tiết đơn hàng"}</h1>
           <p className="muted">
-            Cảm ơn {order.customer.name}! Chúng tôi sẽ gọi số{" "}
-            {order.customer.phone} để xác nhận đơn.
+            {isJustPlaced
+              ? `Cảm ơn ${order.customer.name}! Chúng tôi sẽ gọi số ${order.customer.phone} để xác nhận đơn.`
+              : `Đặt lúc ${formatOrderDate(order.createdAt)} - ${STATUS_LABEL[order.status] ?? order.status}`}
           </p>
         </div>
         <div>
@@ -53,7 +61,7 @@ export const OrderDetails: Page = ({ params }) => {
           {order.lines.map((line) => (
             <div key={line.productId} className={css.row}>
               <span>
-                {line.name} × {line.qty}
+                {line.name} x {line.qty}
               </span>
               <span>{formatVnd(line.priceVnd * line.qty)}</span>
             </div>

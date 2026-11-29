@@ -19,7 +19,6 @@ h3 {
   margin: 0;
   font-family: var(--font-heading);
   line-height: 1.25;
-  text-wrap: balance;
 }
 h1 {
   font-size: var(--text-2xl);
@@ -59,23 +58,13 @@ textarea {
 .container {
   width: 100%;
   max-width: var(--container);
-  margin-inline: auto;
-  padding-inline: var(--space-4);
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
 }
 
 .price {
   color: var(--color-accent);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 .muted {
   color: var(--color-text-muted);
@@ -138,8 +127,9 @@ textarea {
 }
 
 .page {
-  padding-block: var(--space-5) var(--space-8);
-  display: grid;
+  padding: var(--space-5) 0 var(--space-8);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-5);
 }
 
@@ -157,14 +147,5 @@ textarea {
 @keyframes shimmer {
   to {
     background-position: -200% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
   }
 }

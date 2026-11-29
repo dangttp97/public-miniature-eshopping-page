@@ -10,6 +10,7 @@ type FieldProps = ComponentPropsWithoutRef<"input"> & {
   label: string;
   name: string;
   hint?: string;
+  error?: string;
   multiline?: boolean;
 };
 
@@ -17,39 +18,28 @@ export const Field = ({
   label,
   name,
   hint,
+  error,
   multiline,
   className,
   required,
   ...attributes
 }: FieldProps) => {
-  const hintId = `${name}-hint`;
-  const errorId = `${name}-error`;
   const control: Record<string, unknown> = {
     ...attributes,
     id: name,
     name,
-    className: css.input,
-    "aria-describedby": cx(hint && hintId, errorId),
+    className: cx(css.input, error && css.inputError),
   };
 
   return (
     <div className={cx(css.field, className)}>
       <label className={css.label} htmlFor={name}>
         {label}
-        {required ? <p className={css.requiredMark}>*</p> : ""}
+        {required && <span className={css.requiredMark}>*</span>}
       </label>
       {multiline ? <textarea {...control} /> : <input {...control} />}
-      {hint && (
-        <span id={hintId} className={css.hint}>
-          {hint}
-        </span>
-      )}
-      <span
-        id={errorId}
-        className={css.error}
-        data-error-for={name}
-        aria-live="polite"
-      />
+      {hint && <span className={css.hint}>{hint}</span>}
+      {error && <span className={css.error}>{error}</span>}
     </div>
   );
 };

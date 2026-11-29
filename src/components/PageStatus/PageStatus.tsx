@@ -9,7 +9,7 @@ type PageStatusProps = {
 
 export const PageStatus = ({ state }: PageStatusProps) =>
   state.status === "loading" ? (
-    <div className="page" aria-busy="true" aria-label="Đang tải">
+    <div className="page">
       <div className="skeleton" style={{ height: "160px" }} />
       <div className="skeleton" style={{ height: "320px" }} />
     </div>

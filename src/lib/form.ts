@@ -1,27 +1,33 @@
 import type { z } from "zod";
 
-const clearErrors = (form: HTMLFormElement) => {
-  form.querySelectorAll("[data-error-for]").forEach((slot) => (slot.textContent = ""));
-  form.querySelectorAll("[aria-invalid]").forEach((field) => field.removeAttribute("aria-invalid"));
-};
+export type FieldErrors = Record<string, string>;
 
-const showErrors = (form: HTMLFormElement, issues: z.core.$ZodIssue[]) => {
-  for (const issue of issues) {
-    const fieldName = String(issue.path[0]);
-    const errorSlot = form.querySelector(`[data-error-for="${fieldName}"]`);
-    const isFirstErrorForField = errorSlot && !errorSlot.textContent;
-    if (isFirstErrorForField) errorSlot.textContent = issue.message;
-    form.querySelector(`[name="${fieldName}"]`)?.setAttribute("aria-invalid", "true");
-  }
-  form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
-};
+type FormResult<T> =
+  | { data: T; errors: null }
+  | { data: null; errors: FieldErrors };
 
-export const validateForm = <S extends z.ZodType>(form: HTMLFormElement, schema: S): z.output<S> | null => {
-  clearErrors(form);
+export const validateForm = <S extends z.ZodType>(
+  form: HTMLFormElement,
+  schema: S,
+): FormResult<z.output<S>> => {
   const values = Object.fromEntries(new FormData(form));
   const result = schema.safeParse(values);
-  if (result.success) return result.data;
+  if (result.success) {
+    return { data: result.data, errors: null };
+  }
 
-  showErrors(form, result.error.issues);
-  return null;
+  const errors: FieldErrors = {};
+  for (const issue of result.error.issues) {
+    const fieldName = String(issue.path[0] ?? "");
+    if (fieldName && !errors[fieldName]) {
+      errors[fieldName] = issue.message;
+    }
+  }
+
+  const firstInvalid = Object.keys(errors)[0];
+  if (firstInvalid) {
+    form.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
+  }
+
+  return { data: null, errors };
 };

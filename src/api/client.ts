@@ -3,6 +3,7 @@ import {
   type HttpMethod,
   isWatariError,
   type QueryParams,
+  type RequestBody,
 } from "@watari/core";
 import { z } from "zod";
 
@@ -94,9 +95,6 @@ export const getFresh = <S extends z.ZodType>(schema: S, url: string) =>
     client.request({ method: "GET", url, headers: authHeaders() }),
   );
 
-const withoutUndefinedFields = (body: object) =>
-  JSON.parse(JSON.stringify(body));
-
 export const post = <S extends z.ZodType>(
   schema: S,
   url: string,
@@ -108,7 +106,7 @@ export const post = <S extends z.ZodType>(
       method,
       url,
       headers: authHeaders(),
-      body: body && withoutUndefinedFields(body),
+      body: body as RequestBody | undefined,
     }),
   );
 

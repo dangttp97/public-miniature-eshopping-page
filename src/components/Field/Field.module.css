@@ -22,7 +22,7 @@
   outline-offset: 0;
   border-color: var(--color-primary);
 }
-.input[aria-invalid="true"] {
+.inputError {
   border-color: var(--color-danger);
 }
 textarea.input {
@@ -38,9 +38,6 @@ textarea.input {
   font-weight: 600;
   color: var(--color-danger);
 }
-.error:empty {
-  display: none;
-}
 .requiredMark {
-  color: red;
+  color: var(--color-danger);
 }

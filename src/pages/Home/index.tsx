@@ -1,3 +1,5 @@
+import { Link, useLocation } from "@koniwa/router";
+
 import { getProducts, searchProducts } from "@/api/products";
 import { buttonClass } from "@/components/Button/Button";
 import { Icon } from "@/components/Icon/Icon";
@@ -6,12 +8,11 @@ import { CATEGORIES } from "@/constants/categories";
 import { ProductCard } from "@/features/products/ProductCard";
 import { cx } from "@/lib/cx";
 import { useAsync } from "@/lib/useAsync";
-import { Link, useLocation } from "@koniwa/router";
 
 import css from "./Home.module.css";
 import { SideBar } from "./SideBar";
 
-export const Home = () => {
+export function Home() {
   const query = new URLSearchParams(useLocation().search);
   const keyword = query.get("keyword")?.trim() ?? "";
   const category = query.get("category") ?? "";
@@ -22,7 +23,8 @@ export const Home = () => {
   );
   if (found.status !== "done") return <PageStatus state={found} />;
 
-  const products = category
+  // lọc theo danh mục trên client
+  const filteredProducts = category
     ? found.data.filter((p) => p.category === category)
     : found.data;
   const current = CATEGORIES.find((c) => c.code === category);
@@ -57,23 +59,23 @@ export const Home = () => {
         <div className={css.head}>
           <h2>
             {keyword
-              ? `Kết quả cho “${keyword}”`
+              ? `Kết quả cho "${keyword}"`
               : (current?.label ?? "Tất cả sản phẩm")}
           </h2>
-          <span className="muted">{products.length} sản phẩm</span>
+          <span className="muted">{filteredProducts.length} sản phẩm</span>
         </div>
 
-        {products.length ? (
+        {filteredProducts.length > 0 ? (
           <div className={css.grid}>
-            {products.map((p) => (
-              <ProductCard product={p} />
+            {filteredProducts.map((item) => (
+              <ProductCard product={item} />
             ))}
           </div>
         ) : (
           <div className={cx("card", css.empty)}>
             <h3>Không tìm thấy sản phẩm phù hợp</h3>
             <p className="muted">
-              Thử từ khoá khác, ví dụ “SSD” hoặc “Samsung”.
+              Thử từ khoá khác, ví dụ "SSD" hoặc "Samsung".
             </p>
             <Link to="/" className={buttonClass({ variant: "outline" })}>
               Xem tất cả sản phẩm
@@ -83,4 +85,4 @@ export const Home = () => {
       </div>
     </div>
   );
-};
+}

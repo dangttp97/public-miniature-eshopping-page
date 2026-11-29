@@ -6,11 +6,11 @@ import { Radio } from "@/components/Radio/Radio";
 import { PAYMENT_OPTIONS } from "@/constants/paymentMethods";
 import type { OrderRequest, PaymentMethod } from "@/entities/Order";
 import { useUser } from "@/features/auth/user";
-import { OrderSummary } from "@/features/cart/OrderSummary";
 import { clearCart } from "@/features/cart/cartStore";
+import { OrderSummary } from "@/features/cart/OrderSummary";
 import { useCartItems } from "@/features/cart/useCartItems";
 import { cx } from "@/lib/cx";
-import { validateForm } from "@/lib/form";
+import { type FieldErrors, validateForm } from "@/lib/form";
 import { formatVnd } from "@/lib/format";
 import { Redirect } from "@/lib/navigation";
 import { type FormEventHandler, useState } from "@koniwa/core";
@@ -30,6 +30,7 @@ export const Checkout = () => {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [isSubmitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   if (cart.status !== "done") return <PageStatus state={cart} />;
   const { items, totalVnd } = cart.data;
@@ -40,8 +41,13 @@ export const Checkout = () => {
   const handleSubmit: FormEventHandler<HTMLFormElement> = async (e) => {
     e.preventDefault();
     setError("");
-    const data = validateForm(e.currentTarget, checkoutSchema);
-    if (!data) return;
+    const result = validateForm(e.currentTarget, checkoutSchema);
+    if (!result.data) {
+      setFieldErrors(result.errors);
+      return;
+    }
+    setFieldErrors({});
+    const data = result.data;
 
     const request: OrderRequest = {
       items: items.map(({ product, qty }) => ({
@@ -63,8 +69,9 @@ export const Checkout = () => {
     try {
       const order = await createOrder(request);
       clearCart();
-      navigate(`/orders/${order.id}`);
+      navigate(`/orders/${order.id}?placed=1`);
     } catch (err) {
+      console.error("Create order failed:", err);
       setError(
         `Chưa đặt được hàng: ${(err as Error).message}. Vui lòng thử lại.`,
       );
@@ -84,13 +91,14 @@ export const Checkout = () => {
       )}
       <form className="split" onSubmit={handleSubmit} noValidate>
         <div className={css.form}>
-          <fieldset className={cx("card", css.section)}>
-            <legend>Thông tin nhận hàng</legend>
+          <section className={cx("card", css.section)}>
+            <h2 className={css.sectionTitle}>Thông tin nhận hàng</h2>
             <div className={css.cols}>
               <Field
                 label="Họ và tên"
                 name="name"
                 autocomplete="name"
+                error={fieldErrors.name}
                 required
                 value={name}
                 onInput={(e) => setName(e.currentTarget.value)}
@@ -101,6 +109,7 @@ export const Checkout = () => {
                 type="tel"
                 inputMode="numeric"
                 autocomplete="tel"
+                error={fieldErrors.phone}
                 required
                 placeholder="Ví dụ: 0912345678"
               />
@@ -110,6 +119,7 @@ export const Checkout = () => {
               name="email"
               type="email"
               autocomplete="email"
+              error={fieldErrors.email}
               value={email}
               onInput={(e) => setEmail(e.currentTarget.value)}
             />
@@ -117,19 +127,21 @@ export const Checkout = () => {
               label="Địa chỉ giao hàng"
               name="address"
               autocomplete="street-address"
+              error={fieldErrors.address}
               required
               placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"
             />
             <Field
               label="Ghi chú (không bắt buộc)"
               name="note"
+              error={fieldErrors.note}
               multiline
               placeholder="Ví dụ: giao giờ hành chính"
             />
-          </fieldset>
+          </section>
 
-          <fieldset className={cx("card", css.section)}>
-            <legend>Phương thức thanh toán</legend>
+          <section className={cx("card", css.section)}>
+            <h2 className={css.sectionTitle}>Phương thức thanh toán</h2>
             {PAYMENT_OPTIONS.map((option) => (
               <Radio
                 key={option.value}
@@ -141,7 +153,7 @@ export const Checkout = () => {
                 onChange={() => setPaymentMethod(option.value)}
               />
             ))}
-          </fieldset>
+          </section>
         </div>
 
         <OrderSummary items={items} totalVnd={totalVnd}>
@@ -149,19 +161,17 @@ export const Checkout = () => {
             {items.map(({ product, qty }) => (
               <div key={product.id} className={css.item}>
                 <span>
-                  {product.name} × {qty}
+                  {product.name} x {qty}
                 </span>
                 <span>{formatVnd(product.priceVnd * qty)}</span>
               </div>
             ))}
           </div>
-          <p className="alert" role="alert">
-            {error}
-          </p>
+          <p className="alert">{error}</p>
           <Button type="submit" block disabled={isSubmitting}>
             {isSubmitting
-              ? "Đang đặt hàng…"
-              : `Đặt hàng · ${formatVnd(totalVnd)}`}
+              ? "Đang đặt hàng..."
+              : `Đặt hàng ${formatVnd(totalVnd)}`}
           </Button>
         </OrderSummary>
       </form>

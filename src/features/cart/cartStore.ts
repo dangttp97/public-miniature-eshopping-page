@@ -9,12 +9,26 @@ const clampQty = (qty: number) =>
 
 export const getCart = () => readStorage<CartLine[]>("cart", []);
 
+// update tại chỗ để list khỏi nhảy vị trí
 export const setQty = (productId: string, qty: number) => {
-  const otherLines = getCart().filter((line) => line.productId !== productId);
-  const newQty = clampQty(qty);
-  const cart =
-    newQty > 0 ? [...otherLines, { productId, qty: newQty }] : otherLines;
-  writeStorage("cart", cart);
+  const nextQty = clampQty(qty);
+  const cart = getCart();
+
+  if (nextQty <= 0) {
+    writeStorage(
+      "cart",
+      cart.filter((line) => line.productId !== productId),
+    );
+    return;
+  }
+
+  const exists = cart.some((line) => line.productId === productId);
+  const nextCart = exists
+    ? cart.map((line) =>
+        line.productId === productId ? { ...line, qty: nextQty } : line,
+      )
+    : [...cart, { productId, qty: nextQty }];
+  writeStorage("cart", nextCart);
 };
 
 export const addToCart = (productId: string, qty = 1) => {

@@ -1,3 +1,5 @@
+import { Link } from "@koniwa/router";
+
 import { Button, buttonClass } from "@/components/Button/Button";
 import { Icon } from "@/components/Icon/Icon";
 import { PageStatus } from "@/components/PageStatus/PageStatus";
@@ -6,8 +8,6 @@ import { MAX_QTY, setQty } from "@/features/cart/cartStore";
 import { useCartItems } from "@/features/cart/useCartItems";
 import { cx } from "@/lib/cx";
 import { formatVnd } from "@/lib/format";
-import { Link } from "@koniwa/router";
-
 import css from "./Cart.module.css";
 
 const EmptyCart = () => (
@@ -23,7 +23,7 @@ const EmptyCart = () => (
   </div>
 );
 
-export const Cart = () => {
+export function Cart() {
   const cart = useCartItems();
   if (cart.status !== "done") return <PageStatus state={cart} />;
 
@@ -36,7 +36,6 @@ export const Cart = () => {
       <div className="split">
         <section
           className={cx("card", css.list)}
-          aria-label="Sản phẩm trong giỏ"
         >
           {items.map(({ product, qty }) => (
             <article key={product.id} className={css.line}>
@@ -50,23 +49,21 @@ export const Cart = () => {
               <div className={css.controls}>
                 <div
                   className={css.stepper}
-                  role="group"
-                  aria-label={`Số lượng ${product.name}`}
                 >
                   <Button
                     variant="ghost"
                     iconOnly
-                    aria-label="Giảm"
+                    title="Giảm"
                     disabled={qty <= 1}
                     onClick={() => setQty(product.id, qty - 1)}
                   >
                     <Icon name="minus" />
                   </Button>
-                  <output aria-live="polite">{qty}</output>
+                  <span className={css.qty}>{qty}</span>
                   <Button
                     variant="ghost"
                     iconOnly
-                    aria-label="Tăng"
+                    title="Tăng"
                     disabled={qty >= MAX_QTY}
                     onClick={() => setQty(product.id, qty + 1)}
                   >
@@ -95,4 +92,4 @@ export const Cart = () => {
       </div>
     </div>
   );
-};
+}

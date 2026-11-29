@@ -33,11 +33,9 @@ export const AuthForm = ({
 
     <form className={css.form} onSubmit={onSubmit} noValidate>
       {children}
-      <p className="alert" role="alert">
-        {error}
-      </p>
+      <p className="alert">{error}</p>
       <Button type="submit" block disabled={isBusy}>
-        {isBusy ? "Đang xử lý…" : submitLabel}
+        {isBusy ? "Đang xử lý..." : submitLabel}
       </Button>
     </form>
 

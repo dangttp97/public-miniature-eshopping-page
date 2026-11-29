@@ -31,14 +31,14 @@ export const SideBar = ({
 
   return (
     <aside className={css.sidebar}>
-      <nav className={cx("card", css.menu)} aria-label="Danh mục sản phẩm">
+      <nav className={cx("card", css.menu)}>
         <h2 className={css.menuTitle}>Danh mục sản phẩm</h2>
         <ul>
           {categories.map((c) => (
             <li key={c.code}>
               <Link
                 to={linkTo(c.code)}
-                aria-current={c.code === category ? "page" : undefined}
+                className={cx(c.code === category && css.active)}
               >
                 <Icon name={c.icon} />
                 <span className={css.label}>{c.label}</span>

@@ -1,23 +1,21 @@
+import { type FormEventHandler, useState } from "@koniwa/core";
+import { useNavigate } from "@koniwa/router";
+
 import { Button } from "@/components/Button/Button";
 import { Field } from "@/components/Field/Field";
 import { Icon } from "@/components/Icon/Icon";
 import type { Product } from "@/entities/Product";
 import { addToCart, MAX_QTY } from "@/features/cart/cartStore";
-import type { FormEventHandler } from "@koniwa/core";
-import { useNavigate } from "@koniwa/router";
-
 import css from "./ProductDetails.module.css";
 
 export const AddToCartForm = ({ product }: { product: Product }) => {
   const navigate = useNavigate();
+  const [qty, setQty] = useState("1");
   const isInStock = product.availability === "in_stock";
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
-    const qty = Number(
-      new FormData(e.currentTarget).get("qty"),
-    );
-    addToCart(product.id, qty);
+    addToCart(product.id, Number(qty) || 1);
     navigate("/cart");
   };
 
@@ -30,7 +28,8 @@ export const AddToCartForm = ({ product }: { product: Product }) => {
         type="number"
         min="1"
         max={MAX_QTY}
-        value="1"
+        value={qty}
+        onInput={(e) => setQty(e.currentTarget.value)}
         required
         disabled={!isInStock}
       />

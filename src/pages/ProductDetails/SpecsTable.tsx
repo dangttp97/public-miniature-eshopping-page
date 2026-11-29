@@ -39,11 +39,10 @@ const SPEC_LABELS: Record<string, string> = {
 export const SpecsTable = ({ specs }: { specs: Product["specs"] }) => (
   <section className="card">
     <table className={css.specs}>
-      <caption className="visually-hidden">Thông số kỹ thuật</caption>
       <tbody>
         {Object.entries(specs).map(([key, value]) => (
           <tr key={key}>
-            <th scope="row">{SPEC_LABELS[key] ?? key}</th>
+            <th>{SPEC_LABELS[key] ?? key}</th>
             <td>{value}</td>
           </tr>
         ))}

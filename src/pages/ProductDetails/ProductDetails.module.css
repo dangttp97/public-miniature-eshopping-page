@@ -16,8 +16,9 @@
 }
 
 .info {
-  display: grid;
-  gap: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 .info h1 {
   font-size: var(--text-2xl);
@@ -54,6 +55,17 @@
 }
 .addToCart {
   flex: 1 1 200px;
+}
+
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.description p {
+  max-width: 720px;
+  line-height: 1.6;
 }
 
 .specs {
