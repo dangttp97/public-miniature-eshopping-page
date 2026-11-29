@@ -1,25 +1,33 @@
-
 import { searchProducts } from "@/api/products";
-import type { Product } from "@/entities/Product";
 import { Button } from "@/components/Button/Button";
-import { Icon } from "@/components/Icon/Icon";
 import { inputClass } from "@/components/Field/Field";
-import { useEffect, useState } from "@koniwa/core";
-import type { FormEventHandler } from "@koniwa/core";
-import { useNavigate } from "@koniwa/router";
+import { Icon } from "@/components/Icon/Icon";
+import type { Product } from "@/entities/Product";
+import { cx } from "@/lib/cx";
+import { type FormEventHandler, useEffect, useState } from "@koniwa/core";
+import { useLocation, useNavigate } from "@koniwa/router";
 
 import css from "./Search.module.css";
 
 export const Search = () => {
   const navigate = useNavigate();
+  const urlKeyword =
+    new URLSearchParams(useLocation().search).get("keyword") ?? "";
 
-  const [searchValue, setSearchValue] = useState("");
+  const [searchValue, setSearchValue] = useState(urlKeyword);
   const [suggestions, setSuggestions] = useState<Product[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  useEffect(() => {
+    setSearchValue(urlKeyword);
+    setShowSuggestions(false);
+  }, [urlKeyword]);
 
   // Gọi API tìm kiếm gợi ý
   useEffect(() => {
-    const keyword = searchValue.trim();
+    if (!showSuggestions) return;
 
+    const keyword = searchValue.trim();
     const timer = setTimeout(() => {
       if (keyword.length < 2) {
         setSuggestions([]);
@@ -37,64 +45,53 @@ export const Search = () => {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [searchValue]);
+  }, [searchValue, showSuggestions]);
 
   // Xử lý khi nhấn Enter hoặc nút tìm kiếm
   const handleSearch: FormEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
 
     const keyword = searchValue.trim();
-
+    setShowSuggestions(false);
     setSuggestions([]);
-    navigate(
-      keyword ? `/?keyword=${encodeURIComponent(keyword)}` : "/",
-    );
+    navigate(keyword ? `/?keyword=${encodeURIComponent(keyword)}` : "/");
   };
 
   return (
-    <form
-      className={css.search}
-      role="search"
-      onSubmit={handleSearch}
-    >
-      <label htmlFor="keyword" className="visually-hidden">
-        Tìm sản phẩm
-      </label>
-
+    <form className={css.search} onSubmit={handleSearch}>
       <input
         id="keyword"
         name="keyword"
         type="search"
-        className={inputClass}
-        placeholder="Tìm SSD, RAM, VGA…"
+        autocomplete="off"
+        className={cx(inputClass, css.searchInput)}
+        placeholder="Tìm SSD, RAM, VGA, v.v"
         value={searchValue}
-        onChange={(e) => {
+        onInput={(e) => {
           setSearchValue(e.currentTarget.value);
+          setShowSuggestions(true);
+        }}
+        onBlur={() => {
+          setTimeout(() => setShowSuggestions(false), 150);
         }}
       />
 
-      <Button
-        iconOnly
-        className={css.searchButton}
-        aria-label="Tìm kiếm"
-      >
+      <Button iconOnly title="Tìm kiếm" className={css.searchButton}>
         <Icon name="search" />
       </Button>
 
-      {suggestions.length > 0 && (
+      {showSuggestions && suggestions.length > 0 && (
         <div className={css.suggestions}>
           {suggestions.map((product) => (
             <button
               key={product.id}
               type="button"
               className={css.suggestionItem}
-              onClick={() => {
-                setSearchValue(product.name);
+              onMouseDown={(e) => {
+                e.preventDefault();
+                setShowSuggestions(false);
                 setSuggestions([]);
-
-                navigate(
-                  `/?keyword=${encodeURIComponent(product.name)}`,
-                );
+                navigate(`/products/${product.id}`);
               }}
             >
               {product.name}
